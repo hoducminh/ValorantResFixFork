@@ -19,13 +19,13 @@ jobs:
         uses: NuGet/setup-nuget@v2
 
       - name: Restore NuGet packages
-        run: nuget restore ValorantResFix.csproj
+        run: nuget restore ValorantResFix/ValorantResFix.csproj
 
       - name: Build (Release)
-        run: msbuild ValorantResFix.csproj /p:Configuration=Release /p:Platform="AnyCPU"
+        run: msbuild ValorantResFix/ValorantResFix.csproj /p:Configuration=Release /p:Platform="AnyCPU"
 
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
           name: ValorantResFix-build
-          path: bin/Release/**
+          path: ValorantResFix/bin/Release/**
