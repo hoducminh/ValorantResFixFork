@@ -18,14 +18,41 @@ jobs:
       - name: Setup NuGet
         uses: NuGet/setup-nuget@v2
 
+      - name: Find solution and project files
+        id: find
+        shell: pwsh
+        run: |
+          $sln = Get-ChildItem -Path . -Recurse -Filter "*.sln" | Select-Object -First 1
+          $csproj = Get-ChildItem -Path . -Recurse -Filter "ValorantResFix.csproj" | Select-Object -First 1
+
+          Write-Host "Found .sln: $($sln.FullName)"
+          Write-Host "Found .csproj: $($csproj.FullName)"
+
+          if ($null -eq $sln) {
+            Write-Host "No .sln file found, will restore/build using .csproj only."
+            "sln_path=" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          } else {
+            "sln_path=$($sln.FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          }
+
+          "csproj_path=$($csproj.FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "csproj_dir=$($csproj.DirectoryName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
       - name: Restore NuGet packages
-        run: nuget restore ValorantResFix/ValorantResFix.sln
+        shell: pwsh
+        run: |
+          if ("${{ steps.find.outputs.sln_path }}" -ne "") {
+            nuget restore "${{ steps.find.outputs.sln_path }}"
+          } else {
+            nuget restore "${{ steps.find.outputs.csproj_path }}" -PackagesDirectory "${{ steps.find.outputs.csproj_dir }}\packages"
+          }
 
       - name: Build (Release)
-        run: msbuild ValorantResFix/ValorantResFix.csproj /p:Configuration=Release /p:Platform="AnyCPU"
+        run: msbuild "${{ steps.find.outputs.csproj_path }}" /p:Configuration=Release /p:Platform="AnyCPU"
 
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
           name: ValorantResFix-build
-          path: ValorantResFix/bin/Release/**
+          path: |
+            **/bin/Release/**
