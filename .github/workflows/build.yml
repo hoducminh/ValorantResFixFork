@@ -19,7 +19,7 @@ jobs:
         uses: NuGet/setup-nuget@v2
 
       - name: Restore NuGet packages
-        run: nuget restore ValorantResFix/ValorantResFix.csproj
+        run: nuget restore ValorantResFix/ValorantResFix.sln
 
       - name: Build (Release)
         run: msbuild ValorantResFix/ValorantResFix.csproj /p:Configuration=Release /p:Platform="AnyCPU"
