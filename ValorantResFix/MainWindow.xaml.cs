@@ -41,9 +41,19 @@ namespace ValorantResFix
 
                 foreach (var u in users)
                 {
-                    if (File.Exists(u + "\\Windows\\GameUserSettings.ini"))
+                    // Cấu trúc cũ: <user-folder>\Windows\GameUserSettings.ini
+                    string oldStylePath = u + "\\Windows\\GameUserSettings.ini";
+
+                    // Cấu trúc mới (vd: ...\Config\WindowsClient\GameUserSettings.ini)
+                    string newStylePath = u + "\\GameUserSettings.ini";
+
+                    if (File.Exists(oldStylePath))
                     {
-                        SettingsFileList.Add(u + "\\Windows\\GameUserSettings.ini");
+                        SettingsFileList.Add(oldStylePath);
+                    }
+                    else if (File.Exists(newStylePath))
+                    {
+                        SettingsFileList.Add(newStylePath);
                     }
                 }
 
